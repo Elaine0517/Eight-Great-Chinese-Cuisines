@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Eight Great Chinese Cuisines · 八大菜系完整典藏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #fdf8ed;
+            font-family: 'Inter', 'Noto Serif SC', system-ui, sans-serif;
+            color: #2c2418;
+            scroll-behavior: smooth;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 15% 30%, rgba(170, 110, 50, 0.04) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 3rem;
+            position: relative;
+            z-index: 2;
+        }
+        .hero {
+            text-align: center;
+            padding: 2rem 0 1.5rem;
+            border-bottom: 3px solid #cb7b3c;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #9b3c1c;
+            letter-spacing: 4px;
+            font-family: 'Noto Serif SC', serif;
+        }
+        .hero .sub {
+            font-size: 1.1rem;
+            color: #b25d2e;
+            margin-top: 0.6rem;
+            font-style: italic;
+        }
+        .hero .desc {
+            font-size: 0.95rem;
+            color: #7a5a40;
+            max-width: 700px;
+            margin: 0.75rem auto 0;
+        }
+        .province-compass {
+            background: #fff7ed;
+            border-radius: 80px;
+            padding: 0.8rem 1.2rem;
+            margin: 2rem 0 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 1.8rem;
+            border: 1px solid #eedfc0;
+        }
+        .province-tag {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #ac5a32;
+            background: #fff1e2;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #e8cfae;
+        }
+        .province-tag i { color: #c56a2c; }
+        .province-tag:hover, .province-tag.active-province {
+            background: #bd5e2e;
+            color: white;
+            border-color: #bd5e2e;
+        }
+        .province-tag:hover i, .province-tag.active-province i { color: white; }
+        .cuisine-showcase { margin: 2rem 0 2rem; }
+        .section-label { text-align: center; margin-bottom: 1.2rem; }
+        .section-label span {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #aa4e2c;
+            background: #fff2e2;
+            padding: 0.2rem 2rem;
+            border-radius: 60px;
+            border: 1px solid #e2bc8c;
+        }
+        .scroll-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .cuisine-scroll {
+            flex: 1;
+            overflow-x: auto;
+            white-space: nowrap;
+            scroll-behavior: smooth;
+            padding: 12px 4px 20px 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #cb7b3c #f7e5d2;
+        }
+        .cuisine-scroll::-webkit-scrollbar { height: 6px; }
+        .cuisine-scroll::-webkit-scrollbar-track { background: #f7e5d2; border-radius: 10px; }
+        .cuisine-scroll::-webkit-scrollbar-thumb { background: #cb7b3c; border-radius: 10px; }
+        .cuisine-card {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 200px;
+            margin-right: 24px;
+            background: linear-gradient(145deg, #fffaf2, #fff1e2);
+            border-radius: 48px 32px 48px 32px;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 8px 14px rgba(100,50,10,0.1);
+            border: 1px solid #ebc8a2;
+        }
+        .cuisine-card:hover { transform: translateY(-6px); background: #fff7ed; border-color: #cb7b3c; }
+        .cuisine-card.active { background: #bd5e2e; border-color: #f5cb9c; }
+        .cuisine-card.active .cuisine-name, .cuisine-card.active .cuisine-sub { color: #fef0dc; }
+        .cuisine-icon { font-size: 2.8rem; margin-bottom: 0.5rem; }
+        .cuisine-name { font-size: 1.3rem; font-weight: 700; color: #8b3d20; letter-spacing: 1px; }
+        .cuisine-sub { font-size: 0.7rem; color: #b4693a; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+        .scroll-btn {
+            background: #e9cfad;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #873e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .scroll-btn:hover { background: #cb7b3c; color: white; }
+        .detail-area {
+            margin-top: 2rem;
+            background: #fffaf3;
+            border-radius: 60px 40px 60px 40px;
+            box-shadow: 0 20px 35px -12px rgba(60,30,10,0.2);
+            padding: 2rem;
+            border: 1px solid #f3dfc1;
+        }
+        .cuisine-header {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-left: 6px solid #cb6e2e;
+            padding-left: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .cuisine-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #9b3e1f;
+            font-family: 'Noto Serif SC', serif;
+        }
+        .cuisine-header small { font-size: 0.9rem; color: #b27a48; }
+        .cuisine-desc {
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #3f2b1c;
+            background: #fef5ea;
+            padding: 1rem 1.5rem;
+            border-radius: 36px;
+            margin-bottom: 2rem;
+            border: 1px solid #eedbbb;
+        }
+        .featured-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #b15128;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .featured-title:before { content: "🍲"; font-size: 1.6rem; }
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .dish-card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            transition: 0.25s;
+            box-shadow: 0 6px 12px rgba(70,40,10,0.08);
+            border: 1px solid #f0deb8;
+            cursor: pointer;
+        }
+        .dish-card:hover { transform: translateY(-5px); box-shadow: 0 16px 24px rgba(90,45,10,0.12); border-color: #dfb480; }
+        .dish-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            background: #eedabc;
+        }
+        .dish-info { padding: 0.9rem 1rem 1.2rem; }
+        .dish-name { font-size: 1.2rem; font-weight: 700; color: #aa4825; margin-bottom: 5px; }
+        .dish-intro { font-size: 0.8rem; color: #7a5a40; line-height: 1.4; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fffcf5;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            border-radius: 48px 32px 48px 32px;
+            overflow-y: auto;
+            position: relative;
+            padding: 1.8rem;
+            border: 1px solid #e7caa3;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #ab5a32;
+        }
+        .modal-close:hover { color: #6f2d10; }
+        .modal-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 36px;
+            margin-bottom: 1rem;
+        }
+        .modal h3 { font-size: 1.8rem; color: #9b3e1f; margin-bottom: 0.5rem; font-weight: 700; }
+        .modal-detail { font-size: 0.95rem; line-height: 1.6; color: #3a2a1b; margin-top: 0.8rem; }
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding: 1.5rem;
+            color: #b87a4b;
+            border-top: 1px solid #eedfcb;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 700px) {
+            .wrapper { padding: 1rem; }
+            .cuisine-card { width: 160px; }
+            .cuisine-name { font-size: 1rem; }
+            .detail-area { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="hero">
+        <h1>🍜 Eight Great Cuisines</h1>
+        <div class="sub">China's Culinary Heritage · 八大菜系</div>
+        <div class="desc">From the spicy shores of Sichuan to the delicate dim sum of Guangdong, explore authentic flavors across 8 provinces.</div>
+    </div>
+
+    <div class="province-compass" id="provinceBar"></div>
+
+    <div class="cuisine-showcase">
+        <div class="section-label"><span>🗺️ 风味之旅 · Regional Cuisines</span></div>
+        <div class="scroll-area">
+            <button class="scroll-btn" id="scrollLeftBtn">⟨</button>
+            <div class="cuisine-scroll" id="cuisineScroll"></div>
+            <button class="scroll-btn" id="scrollRightBtn">⟩</button>
+        </div>
+    </div>
+
+    <div class="detail-area" id="detailArea">
+        <div class="cuisine-header">
+            <h2 id="detailName">Shandong Cuisine</h2>
+            <small id="detailRegion">Shandong Province · 鲁</small>
+        </div>
+        <div class="cuisine-desc" id="detailDesc"></div>
+        <div class="featured-title">Signature Dishes</div>
+        <div class="dishes-grid" id="dishesGrid"></div>
+    </div>
+    <footer><i class="fas fa-dragon"></i> 五味调和 · 传承千年 | A journey of flavor, history and geography</footer>
+</div>
+
+<div id="dishModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" id="closeModalBtn">&times;</span>
+        <img id="modalImg" class="modal-img" src="" alt="">
+        <h3 id="modalTitle"></h3>
+        <div id="modalDetailedDesc" class="modal-detail"></div>
+    </div>
+</div>
+
+<script>
+    // 八大菜系完整数据 — 每个菜系5道经典菜品，共40道
+    const cuisinesData = [
+        { id: "shandong", name: "Shandong Cuisine", province: "Shandong", icon: "🍲", regionNote: "鲁 · 咸鲜醇厚",
+          desc: "One of the oldest cuisines, known for rich broths, seafood, and the use of scallions. Salty, savory, and umami-driven.",
+          dishes: [
+            { name: "Scallion Braised Sea Cucumber (Cong Shao Haisheng)", shortIntro: "Sea cucumber stewed with green onions, tender and savory.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.f6f48ea2130effc2ce243042994dcf0c?rik=RE1q9Gk0ZNejNQ&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn%2fw1200h694%2f20180202%2f0ad7-fyrcsrw8279642.jpg&ehk=x9RPkIpGbHu4%2bpFIjiW8wHig%2beUGkyzNi8IsHvsurAg%3d&risl=&pid=ImgRaw&r=0", detailed: "A signature luxury dish. Sea cucumber absorbs the fragrance of scallions, resulting in a tender, gelatinous texture and rich umami taste." },
+            { name: "Nine-Turned Pork Intestines (Jiu Zhuan Dachang)", shortIntro: "Pork intestines braised with multiple spices, sour, sweet, spicy and salty.", img: "https://so1.360tres.com/t01860c8ce63a4d7aba.jpg", detailed: "A complex Shandong classic. The intestines are cleaned, turned, and braised with soy, vinegar, sugar, and spices. It has a layered flavor profile." },
+            { name: "Sweet and Sour Carp (Tang Cu Liyu)", shortIntro: "Crispy carp with glossy sweet-sour sauce.", img: "https://n.sinaimg.cn/sinakd10100/464/w1300h764/20220226/a9a8-c186c7a5d7aa0c0a0a240948a825d32f.jpg", detailed: "The carp is scored, deep-fried to a curl, and drenched in a vibrant sweet-sour sauce. Crisp outside, tender inside." },
+            { name: "Four-Joy Meatballs (Sixi Wangzi)", shortIntro: "Big, soft pork meatballs symbolizing good fortune.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.c0d09b2d2a8ccb8518930f0856dcf1cc?rik=VbBibvc5mZ2kYA&riu=http%3a%2f%2fp6.itc.cn%2fimages01%2f20200721%2fbb50fa7ecb1d440eb879365ae8aeeb84.jpeg&ehk=hE8N%2fw7wDR%2b5SwPON4CaGx4X6mx07fMXkDFuQU3%2f1PU%3d&risl=&pid=ImgRaw&r=0", detailed: "Large pork meatballs braised in a savory broth, often served at festive banquets. Tender and juicy." },
+            { name: "Dezhou Braised Chicken (Dezhou Pa Ji)", shortIntro: "Whole chicken braised until fall-off-the-bone tender.", img: "https://n.sinaimg.cn/sinakd10108/412/w1282h730/20220403/97b9-01e5d862d07b59cb37535796b7c76d93.jpg", detailed: "A famous Shandong specialty. The chicken is slow-braised in a master stock of soy, star anise, and ginger. Aromatic and intensely savory." }
+          ] },
+        { id: "sichuan", name: "Sichuan Cuisine", province: "Sichuan", icon: "🌶️", regionNote: "川 · 麻辣鲜香",
+          desc: "Known for numbing (má) and spicy (là) flavors. Bold, pungent, and endlessly varied.",
+          dishes: [
+            { name: "Mapo Tofu", shortIntro: "Silky tofu in spicy bean sauce with minced beef.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.d9a5e4843a3424ff49b01a2a5a68a8ed?rik=D3mRgA2UBebRFw&riu=http%3a%2f%2fwww.sxxdf.cn%2fuploads%2fallimg%2f2010%2f1-201003101122D2.jpg&ehk=EnTV2W71lLv9JzLjdV8pnDPzVIZb4ZfobNLPQsvXkc0%3d&risl=&pid=ImgRaw&r=0", detailed: "A world-famous Sichuan dish. Tofu is simmered in a spicy fermented bean paste sauce with minced beef, then sprinkled with Sichuan pepper for a numbing kick." },
+            { name: "Kung Pao Chicken ( Kung Pao Jiting)", shortIntro: "Diced chicken stir-fried with peanuts and dried chilies.", img: "https://materials.cdn.bcebos.com/images/27363799/1548089eaca814ca81b188c35d0a2d52.jpeg", detailed: "Sweet, sour, spicy, and nutty. Diced chicken is stir-fried with roasted peanuts, dried red chilies, and Sichuan pepper." },
+            { name: "Twice-Cooked Pork (Hui Guo Rou)", shortIntro: "Pork belly slices fried with leeks and broad bean paste.", img: "https://www.recipesbyceline.com/wp-content/uploads/2025/11/wk5e0q5qz7e2mwhiwg7d.webp", detailed: "Pork belly is first boiled, then sliced and stir-fried with leeks, fermented black beans, and bean paste. Savory and slightly spicy." },
+            { name: "Boiled Fish Fillets (Shui Zhu Yu)", shortIntro: "Fish fillets poached in spicy hot oil, extremely tender.", img: "https://materials.cdn.bcebos.com/images/37102137/1a525af5909129849119b821a824b9ba.jpeg", detailed: "A fiery Sichuan classic. Fish fillets are cooked in a large bowl of chili-infused oil with fermented bean paste, then topped with sizzling hot oil and dried chilies." },
+            { name: "Sliced Beef and Ox Tongue in Chili Sauce (Fu'qi Fei Pian)", shortIntro: "Cold beef and offal slices in chili oil, a classic appetizer.", img: "https://ts3.tc.mm.bing.net/th/id/OIP-C.WXNdArRiueDSjXL0cIEBwQHaEo?rs=1&pid=ImgDetMain&o=7&rm=3", detailed: "Thinly sliced beef, tripe, and tongue are tossed in a fiery chili oil with sesame and Sichuan pepper. Spicy, aromatic, and refreshing." }
+          ] },
+        { id: "cantonese", name: "Cantonese Cuisine", province: "Guangdong", icon: "🥟", regionNote: "粤 · 清鲜淡雅",
+          desc: "Freshness, subtle seasoning, and delicate cooking methods like steaming. Dim sum and roasted meats shine.",
+          dishes: [
+            { name: "White-Chopped Chicken (Bai Qie Ji)", shortIntro: "Plain poached chicken with original freshness, served with ginger-scallion dip.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.55287af7aaa305f3b7b4123ae23ea0e9?rik=ByuoUZ6DnOY1Pw&riu=http%3a%2f%2fpic.ntimg.cn%2ffile%2f20180426%2f26875844_110928587000_2.jpg&ehk=oOI2inEqZqR8vdk7eCaL8cei72bHpmcg6j3%2fxkd8xYs%3d&risl=&pid=ImgRaw&r=0", detailed: "A true test of a chef's skill. The chicken is gently poached until just cooked, then plunged into ice water for silky skin. Served with a simple ginger-scallion oil dip." },
+            { name: "Roast Goose (Shao Ya)", shortIntro: "Crispy skin, juicy meat, with a unique roasted aroma.", img: "https://pic.nximg.cn/file/20230327/21319742_200933897120_2.jpg", detailed: "The goose is air-dried, glazed with maltose, and roasted until the skin is brittle and the meat is moist. Often accompanied by plum sauce." },
+            { name: "Roast Suckling Pig (Kao Ru Zhu)", shortIntro: "Golden crispy skin, tender meat – a festive feast dish.", img: "https://pic.nximg.cn/file/20160703/5212257_145829530000_2.jpg", detailed: "A whole young pig is roasted until the skin crackles and the meat remains juicy. Served with hoisin sauce and sugar. A celebratory centerpiece." },
+            { name: "Steamed Grouper (Lao Ho Liang Tang)", shortIntro: "Fresh grouper steamed simply, keeping its tender and sweet taste.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.e80500b49d258f9b7f87687be057b236?rik=tddrNW98Saqpkw&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190618%2f9eb0b4dfec58449eadb0f3baaadd0a59.jpeg&ehk=7ZuiYCohAh5I2xEA0O%2bEBGtt0L79ylg%2f0Al3StT8GUo%3d&risl=&pid=ImgRaw&r=0", detailed: "Whole grouper is steamed with ginger and scallions, then drizzled with hot oil and light soy sauce. The flesh is silky, sweet, and delicate." },
+            { name: "Shrimp Dumplings (Har Gow)", shortIntro: "Thin translucent wrapper with plump shrimp filling.", img: "https://tgi1.jia.com/114/821/14821981.jpg", detailed: "The quintessential dim sum. A thin, translucent wheat starch wrapper encloses whole prawns and bamboo shoots. Steamed to perfection." }
+          ] },
+        { id: "jiangsu", name: "Jiangsu Cuisine", province: "Jiangsu", icon: "🦀", regionNote: "苏 · 精致平和",
+          desc: "Huaiyang cuisine: precise knife work, fresh seasonal ingredients, and mellow balanced flavors.",
+          dishes: [
+            { name: "Squirrel-Shaped Mandarin Fish (Song Shu Jue Yu)", shortIntro: "Fried fish shaped like a squirrel, served with sweet and sour sauce.", img: "https://pic.nximg.cn/file/20251030/27613958_113659291100_2.jpg", detailed: "The mandarin fish is scored, deep-fried to curl up like a squirrel, then drizzled with a hot sweet-sour sauce. Crispy and artistic." },
+            { name: "Braised Pork Balls in Clear Soup (Lion's Head)", shortIntro: "Large soft meatballs stewed in clear soup, fresh and not greasy.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.e7a264cce91e4fa16cd93a152641f998?rik=Muy1uUH7KWEfRg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20180113%2f93557d2d6ae5473a857993b2bb737137.jpeg&ehk=UKYiTJBy3SHo%2b86tzSMPdmjFpwlClsnRYQlGGeR%2fM8A%3d&risl=&pid=ImgRaw&r=0", detailed: "Pork meatballs with water chestnuts are gently braised in a clay pot with napa cabbage. Incredibly tender and melt-in-the-mouth." },
+            { name: "Nanjing Salted Duck (Nanjing Yan Shui Ya)", shortIntro: "Salty and fragrant duck meat, tender texture, a local specialty.", img: "https://pic4.zhimg.com/v2-b6c34e1b97fb52473257e6f9ea5633ec_720w.jpg?source=172ae18b", detailed: "The duck is dry-rubbed with salt and Sichuan pepper, then poached. The meat remains tender and succulent, with a subtle salty fragrance." },
+            { name: "Braised Shredded Dried Tofu (Dazhu Gansi)", shortIntro: "Exquisitely shredded tofu cooked in soup, smooth and tasty.", img: "https://pic.nximg.cn/file/20150509/5003163_182853156449_2.jpg", detailed: "Dried tofu is cut into hair-thin shreds, then braised in a rich chicken broth with shrimp, ham, and bamboo shoots. Delicate and umami." },
+            { name: "Crab Roe Soup Dumplings (Xiehuang Tangbao)", shortIntro: "Thin-skinned dumplings filled with rich crab roe and pork, bursting with hot soup.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.e8bb3f9e1a8b378281681fdf4d8fc7c1?rik=yJ0wYAzO5a0jDA&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn07%2f432%2fw640h592%2f20180824%2f8282-hicsiaw0315383.jpg&ehk=qxSOCr1sUouZzoWg%2fNyolEiyrXO%2b7qtZA0hNY9wmATA%3d&risl=&pid=ImgRaw&r=0", detailed: "A Jiangsu specialty. The dumpling wrapper holds a flavorful soup made from crab roe, pork, and gelatin. Bite carefully – it's a burst of umami." }
+          ] },
+        { id: "fujian", name: "Fujian Cuisine", province: "Fujian", icon: "🍵", regionNote: "闽 · 鲜香醇厚",
+          desc: "Famous for umami-rich soups, fermented red rice wine, and subtle 'drunken' flavor. Abundant seafood.",
+          dishes: [
+            { name: "Buddha Jumps Over the Wall (Fo Tiao Qiang)", shortIntro: "A supreme stew with various seafood and meats, rich and fragrant.", img: "https://www.shuomingshu.cn/wp-content/uploads/images/2024/01/28/f1985976d77143fc8c775742bd9f5af1~noop_jimfijtfkpf.jpg", detailed: "An extravagant soup containing abalone, shark fin, sea cucumber, ham, and Shaoxing wine. Legend says it's so delicious that even a monk would jump over the wall to taste it." },
+            { name: "Litchi Pork (Lizhi Rou)", shortIntro: "Pork shaped like litchi, crispy outside with sweet and sour flavor.", img: "https://ts4.tc.mm.bing.net/th/id/OIP-C.mjjR1sDcYN_MeXfrlJ37CAHaFJ?rs=1&pid=ImgDetMain&o=7&rm=3", detailed: "Pork is scored, deep-fried to curl into a 'litchi' shape, then tossed in a sweet-sour sauce with lychee or water chestnuts." },
+            { name: "Oyster Omelette (Oh A Jian)", shortIntro: "Fried pancake with fresh oysters, a popular street food.", img: "https://ts2.tc.mm.bing.net/th/id/OIP-C.hQcVgk9nIc26yGh-BIh6cwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", detailed: "Sweet potato starch, eggs, and plump oysters are pan-fried until crispy on the edges and chewy inside. Served with a spicy chili sauce." },
+            { name: "Satay Noodles (Sha Cha Mian)", shortIntro: "Noodles tossed in a savory satay sauce, often with seafood.", img: "https://pic.nximg.cn/file/20230502/32780675_223911433107_2.jpg", detailed: "A Fujian street classic. Chewy noodles are mixed with a rich satay sauce, shrimp, squid, and vegetables. Nutty, spicy, and deeply flavorful." },
+            { name: "Drunken Pork Ribs (Zui Pai Gu)", shortIntro: "Ribs marinated and cooked with wine, full of wine aroma.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.8ba5c0c9a647adcb572f7168a1017582?rik=902aHs%2bTOGVm8g&riu=http%3a%2f%2fcp2.douguo.net%2fupload%2fcaiku%2ff%2f5%2f9%2f600x400_f56881fc29379e4db1082edc96eb9439.jpg&ehk=OzUWXXI0Mpbf6AqwALryfHzoMLq4D48oQdUuYMOMgWY%3d&risl=&pid=ImgRaw&r=0", detailed: "Pork ribs are marinated in red rice wine or Shaoxing wine with ginger and spices, then slow-cooked until tender. The wine fragrance permeates the meat." }
+          ] },
+        { id: "zhejiang", name: "Zhejiang Cuisine", province: "Zhejiang", icon: "🍃", regionNote: "浙 · 清新脆嫩",
+          desc: "Fresh, crisp textures and mellow flavors. Features seafood, bamboo shoots, and delicate vinegar-based dishes.",
+          dishes: [
+            { name: "West Lake Vinegar Fish (Xihu Cu Yu)", shortIntro: "Grass carp with sweet-sour vinegar sauce, a classic West Lake dish.", img: "https://ts1.tc.mm.bing.net/th/id/OIP-C.Oi8sbwqqq3S6lWEsxJCICQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", detailed: "Whole grass carp is poached and glazed with a glossy sauce of Zhenjiang vinegar, sugar, and ginger. It has a distinctive sweet-sour taste that resembles crab meat." },
+            { name: "Longjing Shrimp (Longjing Xia)", shortIntro: "Shrimp stir-fried with Longjing tea leaves, fresh with light tea fragrance.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.651715b0f218d823dab10019985c0eaf?rik=pFqKiHUFOz8fmw&riu=http%3a%2f%2fphotocdn.sohu.com%2f20160101%2fmp51732372_1451590226336_1_th.jpeg&ehk=81E6D7ykHMyRfbSs%2bSGX5sDeSDnNtn9aWmfgcoMsAu4%3d&risl=&pid=ImgRaw&r=0", detailed: "Fresh river shrimp are flash-fried with Longjing (Dragon Well) tea leaves. The shrimp are sweet, tender, and carry a subtle tea aroma." },
+            { name: "Dongpo Pork (Dongpo Rou)", shortIntro: "Braised pork in brown sauce, soft, glutinous and savory.", img: "https://pic.nximg.cn/file/20241230/10999350_091222132108_2.jpg", detailed: "Pork belly braised for hours in soy sauce, sugar, and Shaoxing wine. The fat is rendered silky, the sauce rich. Named after the poet Su Dongpo." },
+            { name: "Beggar's Chicken (Jiao Hua Ji)", shortIntro: "Chicken wrapped in lotus leaves and clay, baked until fragrant and tender.", img: "https://pic.nximg.cn/file/20191230/9885883_131232369087_2.jpg", detailed: "The chicken is stuffed with herbs, wrapped in lotus leaves and a clay crust, then baked slowly. The clay locks in moisture, resulting in incredibly tender and aromatic meat." },
+            { name: "Song Sao Fish Soup (Song Sao Yu Geng)", shortIntro: "Delicate fish soup with smooth texture and fresh taste.", img: "https://pic.nximg.cn/file/20151018/19521820_220700415000_2.jpg", detailed: "A classic Hangzhou soup. Fish fillets are minced and cooked into a thick, velvety broth with shredded ham, bamboo shoots, and shiitake mushrooms." }
+          ] },
+        { id: "hunan", name: "Hunan Cuisine", province: "Hunan", icon: "🔥", regionNote: "湘 · 香辣浓郁",
+          desc: "Hunan food features dry spice and raw heat, using fresh chilies, garlic, and smoked meats. Bold and aromatic.",
+          dishes: [
+            { name: "Steamed Fish Head with Chopped Chili (Duo Jiao Yu Tou)", shortIntro: "Fish head covered with red chilies, spicy and appetizing.", img: "https://materials.cdn.bcebos.com/images/596663/bec4f61518af2f02cfd253d6a5449e53.jpeg", detailed: "A Hunan classic: a large fish head (often carp) is topped with a generous amount of chopped salted chilies, ginger, and garlic, then steamed. Spicy, fragrant, and tender." },
+            { name: "Stir-Fried Pork with Chili (Nongjia Xiaochao Rou)", shortIntro: "Home-style dish, fragrant and spicy, perfect with rice.", img: "https://materials.cdn.bcebos.com/images/14742932/3d18fff273151f760a86132e2922cd65.jpeg", detailed: "Sliced pork belly is stir-fried with green and red chilies, garlic, and fermented black beans. It's oily, spicy, and incredibly satisfying." },
+            { name: "Mao's Braised Pork (Mao Shi Hong Shao Rou)", shortIntro: "Slow-cooked pork, soft, sweet and savory.", img: "https://savorychina.com/wp-content/uploads/2025/12/Maos-Braised-Pork-Belly-11-1024x1024.jpg", detailed: "Pork belly is caramelized in sugar then braised with soy sauce, ginger, and star anise. The result is sweet, savory, and melt-in-the-mouth. Chairman Mao's favorite." },
+            { name: "Steamed Preserved Meat Combination (Laba Weixiang Hezheng)", shortIntro: "Mixed cured meats, salty and fragrant with unique local flavor.", img: "https://pic.nximg.cn/file/20250402/4296286_170128113101_2.jpg", detailed: "A platter of various cured meats (sausage, pork belly, duck) is steamed to render fat and meld flavors. Salty, aromatic, and a perfect pairing for rice." },
+            { name: "Dong'an Chicken (Dong'an Zi Ji)", shortIntro: "Sour-spicy chicken dish, tender and refreshing.", img: "https://pic.nximg.cn/20131104/12552892_090521283136_2.jpg", detailed: "Poached chicken is shredded and stir-fried with vinegar, chilies, ginger, and Sichuan pepper. It's sour, spicy, and numbing – a unique Hunan flavor." }
+          ] },
+        { id: "anhui", name: "Anhui Cuisine", province: "Anhui", icon: "🍄", regionNote: "徽 · 火候醇厚",
+          desc: "Focuses on wild herbs, mushrooms, and slow-cooking like stewing and braising. Hearty, earthy, often includes preserved ingredients.",
+          dishes: [
+            { name: "Stinky Mandarin Fish (Chou Jue Yu)", shortIntro: "Fermented mandarin fish, surprisingly savory, not stinky after cooking.", img: "https://pic.nximg.cn/file/20220828/32836062_141137416102_2.jpg", detailed: "The fish is lightly fermented to develop a unique aroma, then cooked with pork, bamboo shoots, and soy sauce. The taste is mellow and rich, not overpowering." },
+            { name: "Fermented Bean Curd (Mao Doufu)", shortIntro: "Traditional fermented snack with special flavor, creamy and pungent.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.0a9d281ca2a82c99d77ea23d1a97a284?rik=yLVDrHkFEDZXmg&riu=http%3a%2f%2fn.sinaimg.cn%2fsinakd20200330ac%2f267%2fw640h427%2f20200330%2feb47-irpunah4535572.jpg&ehk=0oxzKFrDcpR0aPstDOvx%2fCSXDpY5e%2bCkFDv8HCFp81s%3d&risl=&pid=ImgRaw&r=0", detailed: "Cubes of tofu are naturally fermented with a white, hairy mold. It's pan-fried until crispy, resulting in a creamy interior and an assertive, earthy flavor." },
+            { name: "Li Hongzhang Assorted Braise (Li Hongzhang Za Hui)", shortIntro: "Mixed ingredients stewed together, rich and hearty.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.44a3edf47496c828c3433b17ab490904?rik=jFgSkYUPALNGsw&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn%2f20171103%2f7c2a-fynnnsc4385001.jpg&ehk=m11uktYfi01w%2bhG%2byUKpPkq57Z0Mj%2bkhKsJhLjKv%2f88%3d&risl=&pid=ImgRaw&r=0", detailed: "A legendary dish named after the governor Li Hongzhang. It combines sea cucumber, abalone, fish maw, ham, chicken, and tofu, slow-braised in a rich broth." },
+            { name: "Fuli Braised Chicken (Fuli Ji Shao Ji)", shortIntro: "Fragrant and tender chicken, a famous local dish.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.4cbceee25b239bcdb0fc34a63b474fa5?rik=Jf371ysBxofTPw&riu=http%3a%2f%2fn.sinaimg.cn%2fsinakd10111%2f266%2fw1600h1066%2f20201104%2f8c5d-kcieywa2141171.jpg&ehk=f%2bHJitN28ijpPq3bxCQn5l4wswoPhrkqzo7AEutOu88%3d&risl=&pid=ImgRaw&r=0", detailed: "The chicken is braised with a special spice blend including star anise, cinnamon, and ginger. The meat is fall-off-the-bone tender and deeply aromatic." },
+            { name: "Huizhou Assorted Pot (Huizhou Yipin Guo)", shortIntro: "A clay pot of various meats, tofu, and vegetables, slow-simmered.", img: "https://ts1.tc.mm.bing.net/th/id/R-C.05c488c9eb273f70b4ce50747f56eb43?rik=eioZpeF2FuEwXQ&riu=http%3a%2f%2fwww.wuzhen.com.cn%2fueditor%2fphp%2fupload%2fimage%2f20180606%2f1528245562457494.jpg&ehk=yFr%2f5oVhosleOsLcvzCmA5Y2BkKVq8p1HI6fXyepFJ8%3d&risl=&pid=ImgRaw&r=0", detailed: "A hearty one-pot dish: layers of cured pork, ham, tofu puffs, bamboo shoots, and greens are simmered slowly. The broth is rich and intensely savory." }
+          ] }
+    ];
+
+    // DOM elements
+    const cuisineScroll = document.getElementById("cuisineScroll");
+    const leftBtn = document.getElementById("scrollLeftBtn");
+    const rightBtn = document.getElementById("scrollRightBtn");
+    const detailName = document.getElementById("detailName");
+    const detailRegion = document.getElementById("detailRegion");
+    const detailDesc = document.getElementById("detailDesc");
+    const dishesGrid = document.getElementById("dishesGrid");
+    const provinceBar = document.getElementById("provinceBar");
+    let activeCuisineId = "shandong";
+
+    function renderProvinceBar() {
+        provinceBar.innerHTML = "";
+        cuisinesData.forEach(c => {
+            const badge = document.createElement("div");
+            badge.className = `province-tag ${c.id === activeCuisineId ? 'active-province' : ''}`;
+            badge.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${c.province} · ${c.name.split(' ')[0]}`;
+            badge.addEventListener("click", () => {
+                setActiveCuisine(c.id);
+                document.querySelector(`.cuisine-card[data-id="${c.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            });
+            provinceBar.appendChild(badge);
+        });
+    }
+
+    function renderCuisineCards() {
+        cuisineScroll.innerHTML = "";
+        cuisinesData.forEach(c => {
+            const card = document.createElement("div");
+            card.className = `cuisine-card ${c.id === activeCuisineId ? 'active' : ''}`;
+            card.setAttribute("data-id", c.id);
+            card.innerHTML = `<div class="cuisine-icon">${c.icon}</div><div class="cuisine-name">${c.name}</div><div class="cuisine-sub"><i class="fas fa-location-dot"></i> ${c.province}</div>`;
+            card.addEventListener("click", () => {
+                setActiveCuisine(c.id);
+                card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            });
+            cuisineScroll.appendChild(card);
+        });
+    }
+
+    function setActiveCuisine(cuisineId) {
+        activeCuisineId = cuisineId;
+        const cuisine = cuisinesData.find(c => c.id === cuisineId);
+        if (!cuisine) return;
+        document.querySelectorAll(".cuisine-card").forEach(card => {
+            if (card.getAttribute("data-id") === cuisineId) card.classList.add("active");
+            else card.classList.remove("active");
+        });
+        document.querySelectorAll(".province-tag").forEach(badge => {
+            if (badge.innerText.includes(cuisine.province)) badge.classList.add("active-province");
+            else badge.classList.remove("active-province");
+        });
+        detailName.innerText = cuisine.name;
+        detailRegion.innerText = `${cuisine.province} · ${cuisine.regionNote}`;
+        detailDesc.innerText = cuisine.desc;
+        dishesGrid.innerHTML = "";
+        cuisine.dishes.forEach(dish => {
+            const dishCard = document.createElement("div");
+            dishCard.className = "dish-card";
+            dishCard.innerHTML = `<img class="dish-img" src="${dish.img}" alt="${dish.name}" loading="lazy" onerror="this.src='https://cdn.pixabay.com/photo/2017/06/29/20/09/mapo-tofu-2459202_640.jpg'"><div class="dish-info"><div class="dish-name">${dish.name}</div><div class="dish-intro">${dish.shortIntro}</div></div>`;
+            dishCard.addEventListener("click", () => openModal(dish));
+            dishesGrid.appendChild(dishCard);
+        });
+    }
+
+    const modal = document.getElementById("dishModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDetail = document.getElementById("modalDetailedDesc");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    function openModal(dish) {
+        modalImg.src = dish.img;
+        modalTitle.innerText = dish.name;
+        modalDetail.innerText = dish.detailed;
+        modal.style.display = "flex";
+    }
+    function closeModalFunc() { modal.style.display = "none"; }
+    closeModalBtn.addEventListener("click", closeModalFunc);
+    window.addEventListener("click", (e) => { if (e.target === modal) closeModalFunc(); });
+    leftBtn.addEventListener("click", () => cuisineScroll.scrollBy({ left: -260, behavior: "smooth" }));
+    rightBtn.addEventListener("click", () => cuisineScroll.scrollBy({ left: 260, behavior: "smooth" }));
+
+    renderProvinceBar();
+    renderCuisineCards();
+    setActiveCuisine("shandong");
+    window.addEventListener("load", () => {
+        const activeCard = document.querySelector(".cuisine-card.active");
+        if (activeCard) activeCard.scrollIntoView({ block: "nearest", inline: "center" });
+    });
+</script>
+</body>
+</html>
+
